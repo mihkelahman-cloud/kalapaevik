@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a1628" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1e6fb8" media="(prefers-color-scheme: light)">
+<title>KalaPäevik v2 — Lääne-Virumaa rannik</title>
+<link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIktrYWxhUMOkZXZpayIsCiAgInNob3J0X25hbWUiOiAiS2FsYVDDpGV2aWsiLAogICJzdGFydF91cmwiOiAiLiIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiIzBhMTYyOCIsCiAgInRoZW1lX2NvbG9yIjogIiMxZTZmYjgiLAogICJpY29ucyI6IFt7CiAgICAic3JjIjogImRhdGE6aW1hZ2Uvc3ZnK3htbDsgPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAgMTAwJz48dGV4dCB5PSc4MCcgZm9udC1zaXplPSc4MCc+8J+OoTwvdGV4dD48L3N2Zz4iLAogICAgInNpemVzIjogIjE5MngxOTIiLAogICAgInR5cGUiOiAiaW1hZ2Uvc3ZnK3htbCIKICB9XQp9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E🎣%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root {
+  --bg: #f5f7fa;
+  --card: #ffffff;
+  --card2: #f0f3f7;
+  --border: #e1e6ed;
+  --text: #1a2332;
+  --text2: #5a6478;
+  --text3: #8e98a8;
+  --primary: #1e6fb8;
+  --primary-light: #4a9fe0;
+  --accent: #f0a040;
+  --green: #4caf50;
+  --red: #e53e3e;
+  --yellow: #f0b020;
+  --blue: #5dade2;
+  --purple: #9c6ade;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a1628;
+    --card: #142236;
+    --card2: #1a2c44;
+    --border: #2a3f5a;
+    --text: #e8eef5;
+    --text2: #a0aec0;
+    --text3: #6b7894;
+    --primary: #5dade2;
+    --primary-light: #7fc8ee;
+    --accent: #f5b660;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body{padding-bottom:80px}
+.app{max-width:600px;margin:0 auto;padding:12px}
+header{padding:14px 4px 12px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:1.4rem;font-weight:800;letter-spacing:-.02em}
+.logo span{color:var(--primary)}
+.logo-sub{font-size:.7rem;color:var(--text3);margin-top:2px}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:.95rem;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h2 .ico{font-size:1.1rem}
+
+/* Settings */
+.settings-card{background:var(--card2);border:1px solid var(--border);padding:10px 12px;font-size:.74rem;color:var(--text2);margin-bottom:12px;border-radius:10px}
+.settings-card label{font-size:.62rem;text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:4px;color:var(--text3)}
+.settings-card input{width:100%;padding:7px 10px;background:var(--card);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:inherit;font-size:.78rem}
+.settings-card .btn-sm{margin-top:6px;padding:6px 10px;font-size:.7rem;background:var(--primary);color:white;border:none;border-radius:6px;cursor:pointer}
+
+/* Weather card */
+.weather-card{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-light) 100%);color:white;border:none}
+.weather-card h2{color:rgba(255,255,255,.95)}
+.weather-main{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.weather-icon{font-size:2.8rem;line-height:1}
+.weather-temp{font-size:2.2rem;font-weight:700;line-height:1}
+.weather-desc{font-size:.78rem;opacity:.9;margin-top:3px}
+.weather-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.weather-stat{background:rgba(255,255,255,.12);padding:8px 10px;border-radius:8px}
+.weather-stat-lbl{font-size:.6rem;text-transform:uppercase;opacity:.85;letter-spacing:.04em}
+.weather-stat-val{font-size:1rem;font-weight:600;margin-top:1px}
+.weather-stat-sub{font-size:.62rem;opacity:.85;margin-top:1px}
+.weather-source{font-size:.6rem;opacity:.75;margin-top:8px;text-align:right}
+
+/* Bottom nav */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);padding:6px 0;display:flex;justify-content:space-around;z-index:100;max-width:600px;margin:0 auto;left:50%;transform:translateX(-50%)}
+.bottom-nav button{background:none;border:none;color:var(--text3);cursor:pointer;padding:5px 8px;font-size:.6rem;display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}
+.bottom-nav button.on{color:var(--primary)}
+.bottom-nav button .nav-icon{font-size:1.3rem}
+
+.btn{background:var(--primary);color:white;border:none;padding:11px 16px;border-radius:10px;font-size:.85rem;font-weight:600;cursor:pointer;width:100%;font-family:inherit}
+.btn:active{transform:scale(.98)}
+.btn-sec{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+.btn-row{display:flex;gap:8px}
+.btn-row>*{flex:1}
+
+/* Recommendation */
+.rec{background:linear-gradient(135deg,var(--accent) 0%,#e89030 100%);color:white;padding:14px;border-radius:12px;margin-bottom:12px}
+.rec h3{font-size:.95rem;margin-bottom:6px;font-weight:700}
+.rec p{font-size:.78rem;line-height:1.5;opacity:.95;margin-bottom:3px}
+.live-dot{display:inline-block;width:6px;height:6px;background:var(--green);border-radius:50%;margin-right:5px;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* Alerts */
+.alert{padding:10px 12px;border-radius:9px;margin-bottom:10px;font-size:.78rem;line-height:1.5;display:flex;gap:9px;align-items:flex-start}
+.alert-icon{font-size:1.1rem;flex-shrink:0}
+.alert-warn{background:rgba(240,176,32,.12);border:1px solid rgba(240,176,32,.4);color:var(--text)}
+.alert-banned{background:rgba(229,62,62,.12);border:1px solid rgba(229,62,62,.4);color:var(--text)}
+.alert-info{background:rgba(94,173,226,.1);border:1px solid rgba(94,173,226,.35);color:var(--text)}
+.alert-good{background:rgba(76,175,80,.12);border:1px solid rgba(76,175,80,.4);color:var(--text)}
+
+/* Forecast bar */
+.forecast{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-ms-overflow-style:none;scrollbar-width:none}
+.forecast::-webkit-scrollbar{display:none}
+.forecast-day{flex:0 0 auto;background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:8px 10px;text-align:center;min-width:64px}
+.forecast-day .fd-day{font-size:.62rem;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}
+.forecast-day .fd-icon{font-size:1.4rem;margin:2px 0}
+.forecast-day .fd-temp{font-size:.82rem;font-weight:600}
+.forecast-day .fd-wind{font-size:.6rem;color:var(--text2);margin-top:2px}
+.forecast-day .fd-score{font-size:.62rem;color:var(--accent);margin-top:2px;font-weight:600}
+
+/* Fish */
+.fish-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fish-card{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:11px;cursor:pointer;text-align:left;position:relative}
+.fish-card:active{transform:scale(.98)}
+.fish-card.banned{opacity:.6;border-color:rgba(229,62,62,.5)}
+.fish-card.recommended{border-color:var(--accent);background:rgba(240,160,64,.08)}
+.fish-emoji{font-size:1.7rem}
+.fish-name{font-weight:700;font-size:.88rem;margin-top:5px}
+.fish-meta{font-size:.66rem;color:var(--text2);margin-top:3px}
+.fish-badge{display:inline-block;padding:1px 6px;font-size:.58rem;border-radius:4px;margin-top:5px;font-weight:600}
+.fish-badge.banned{background:var(--red);color:white}
+.fish-badge.active{background:var(--green);color:white}
+.fish-badge.rec{background:var(--accent);color:white}
+
+/* Place */
+.place-list{display:flex;flex-direction:column;gap:7px}
+.place-card{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:11px;cursor:pointer}
+.place-card:active{transform:scale(.99)}
+.place-name{font-weight:700;font-size:.88rem}
+.place-info{font-size:.7rem;color:var(--text2);margin-top:2px}
+.place-warn{font-size:.66rem;color:var(--yellow);margin-top:3px;font-weight:500}
+
+/* Detail panes */
+.detail-section{margin-bottom:12px}
+.detail-h{font-size:.8rem;font-weight:700;margin-bottom:6px;color:var(--primary)}
+.detail-content{font-size:.8rem;line-height:1.55;color:var(--text)}
+.detail-list{list-style:none;padding:0}
+.detail-list li{padding:7px 11px;background:var(--card2);border-radius:8px;margin-bottom:4px;font-size:.76rem}
+
+/* Map */
+#mapContainer{height:300px;border-radius:12px;overflow:hidden;margin-bottom:12px;background:var(--card2)}
+.leaflet-container{background:var(--card2)!important}
+.leaflet-popup-content-wrapper{background:var(--card)!important;color:var(--text)!important}
+.leaflet-popup-tip{background:var(--card)!important}
+
+/* Modals */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;display:none;align-items:flex-end}
+.overlay.show{display:flex}
+.modal{background:var(--card);width:100%;max-width:600px;margin:0 auto;border-radius:14px 14px 0 0;padding:14px;max-height:88vh;overflow-y:auto}
+.modal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;position:sticky;top:0;background:var(--card);padding-bottom:8px;border-bottom:1px solid var(--border);z-index:1}
+.modal-h h3{font-size:1.05rem;font-weight:700}
+.modal-close{background:var(--card2);border:none;color:var(--text);width:30px;height:30px;border-radius:50%;font-size:1rem;cursor:pointer}
+
+/* Loading */
+.loading{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;color:var(--text2);font-size:.8rem}
+.spin{width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Catch */
+.catch-row{display:flex;gap:9px;align-items:flex-start;padding:10px;background:var(--card2);border-radius:10px;margin-bottom:5px}
+.catch-emoji{font-size:1.5rem}
+.catch-info{flex:1}
+.catch-fish{font-weight:700;font-size:.86rem}
+.catch-meta{font-size:.7rem;color:var(--text2);margin-top:2px}
+.catch-del{background:none;border:none;color:var(--red);cursor:pointer;padding:2px 6px;font-size:.85rem}
+
+/* Form */
+.form-row{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.form-row label{font-size:.7rem;color:var(--text2);font-weight:600}
+.input,select{width:100%;padding:10px 11px;border-radius:9px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:.85rem;font-family:inherit;outline:none}
+.input:focus,select:focus{border-color:var(--primary)}
+
+/* Empty */
+.empty{text-align:center;padding:24px 16px;color:var(--text3)}
+.empty-emoji{font-size:2.6rem;margin-bottom:6px}
+
+/* Helpers */
+.hide{display:none!important}
+.text-sm{font-size:.76rem}
+.text-xs{font-size:.66rem;color:var(--text3)}
+.flex-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.divider{height:1px;background:var(--border);margin:10px 0}
+
+/* Pressure trend */
+.trend-up{color:var(--green)}
+.trend-down{color:var(--red)}
+.trend-stable{color:var(--text3)}
+
+/* Moon icon */
+.moon-icon{font-size:1.4rem;margin-right:6px}
+
+.tab-content{padding-bottom:10px}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<header>
+  <div>
+    <div class="logo">Kala<span>Päevik</span></div>
+    <div class="logo-sub">Lääne-Virumaa · Päris andmed Ilmateenistusest</div>
+  </div>
+  <button class="btn btn-sec" style="width:auto;padding:7px 11px;font-size:.74rem" onclick="refreshAll()">⟳</button>
+</header>
+
+<!-- ============== TAB 1: AVALEHT ============== -->
+<div id="tab-home" class="tab-content">
+
+  <!-- Worker URL setup (kuvatakse kui pole salvestatud) -->
+  <div id="setupCard" class="hide">
+    <div class="card">
+      <h2><span class="ico">🔧</span>Esmaseadistus</h2>
+      <p class="text-sm" style="margin-bottom:10px">KalaPäevik vajab Cloudflare Workerit, et saada Ilmateenistuse päris andmeid. Sisesta oma Worker URL:</p>
+      <input type="text" class="input" id="workerUrlInput" placeholder="https://kalapaevik.xxx.workers.dev">
+      <button class="btn" style="margin-top:8px" onclick="saveWorkerUrl()">Salvesta</button>
+      <p class="text-xs" style="margin-top:8px">⚠ Ilma Workerita kasutab äpp tagavarana Open-Meteo (täpsus väiksem)</p>
+    </div>
+  </div>
+
+  <!-- Weather -->
+  <div class="card weather-card">
+    <h2><span class="ico">🌤️</span>Ilm täna · <span id="locationName">Eisma rannik</span></h2>
+    <div id="weatherContent">
+      <div class="loading"><div class="spin" style="border-top-color:white"></div>Laadin ilmaandmeid...</div>
+    </div>
+  </div>
+
+  <!-- Today's recommendation -->
+  <div id="recBox"></div>
+
+  <!-- Active alarms -->
+  <div id="alertBox"></div>
+
+  <!-- 4-day forecast -->
+  <div class="card">
+    <h2><span class="ico">📅</span>4 päeva ennustus</h2>
+    <div id="forecastBox" class="forecast">
+      <div class="loading"><div class="spin"></div></div>
+    </div>
+  </div>
+
+  <!-- Quick actions -->
+  <div class="card">
+    <h2><span class="ico">⚡</span>Kiirvalik</h2>
+    <div class="btn-row" style="margin-bottom:8px">
+      <button class="btn" onclick="switchTab('place')">📍 Vali koht</button>
+      <button class="btn btn-sec" onclick="switchTab('fish')">🐟 Vali kala</button>
+    </div>
+    <button class="btn btn-sec" onclick="askWhatToFish()">🤖 Mis kala täna kõige paremini?</button>
+  </div>
+
+  <!-- Moon & Sun -->
+  <div class="card">
+    <h2><span class="ico">🌙</span>Kuu, päike ja kalapüük</h2>
+    <div id="moonBox"></div>
+  </div>
+
+  <!-- Today's seasonal info -->
+  <div class="card">
+    <h2><span class="ico">🍂</span>Hooaeg täna · <span id="todayDate"></span></h2>
+    <div id="seasonalInfo"></div>
+  </div>
+
+</div>
+
+<!-- ============== TAB 2: ASUKOHT ============== -->
+<div id="tab-place" class="tab-content hide">
+  <div class="card">
+    <h2><span class="ico">📍</span>Vali rannikukoht</h2>
+    <p class="text-xs" style="margin-bottom:10px">Klikka kohale → näed mis kalu täna sealt püüda · Lääne-Virumaa rannik Kaberneemest Narva-Jõesuuni</p>
+    <div id="mapContainer"></div>
+    <div class="place-list" id="placeList"></div>
+  </div>
+</div>
+
+<!-- ============== TAB 3: KALA ============== -->
+<div id="tab-fish" class="tab-content hide">
+  <div class="card">
+    <h2><span class="ico">🐟</span>Vali kala</h2>
+    <p class="text-xs" style="margin-bottom:10px">Klikka kalale → kogu info: käitumine, sügavus, võrgu paigutus, sööt</p>
+    <div class="fish-grid" id="fishGrid"></div>
+  </div>
+</div>
+
+<!-- ============== TAB 4: SAAGIPÄEVIK ============== -->
+<div id="tab-log" class="tab-content hide">
+  <div class="card">
+    <h2><span class="ico">📓</span>Saagipäevik</h2>
+    <button class="btn" style="margin-bottom:10px" onclick="openCatchModal()">+ Lisa saak</button>
+    <div id="catchList"></div>
+    <div id="catchStats"></div>
+  </div>
+</div>
+
+<!-- ============== TAB 5: REEGLID ============== -->
+<div id="tab-rules" class="tab-content hide">
+  <div class="card">
+    <h2><span class="ico">⚖️</span>Püügireeglid 2026</h2>
+    <p class="text-xs" style="margin-bottom:10px">Eesti harrastuspüük · Lääne-Virumaa rannik · Allikas: Riigi Teataja</p>
+    <div id="rulesList"></div>
+  </div>
+</div>
+
+</div>
+
+<!-- Bottom navigation -->
+<nav class="bottom-nav">
+  <button class="on" data-tab="home" onclick="switchTab('home')"><span class="nav-icon">🏠</span>Avaleht</button>
+  <button data-tab="place" onclick="switchTab('place')"><span class="nav-icon">📍</span>Koht</button>
+  <button data-tab="fish" onclick="switchTab('fish')"><span class="nav-icon">🐟</span>Kala</button>
+  <button data-tab="log" onclick="switchTab('log')"><span class="nav-icon">📓</span>Päevik</button>
+  <button data-tab="rules" onclick="switchTab('rules')"><span class="nav-icon">⚖️</span>Reeglid</button>
+</nav>
+
+<!-- Catch modal -->
+<div class="overlay" id="catchModal">
+  <div class="modal">
+    <div class="modal-h">
+      <h3>Lisa saak</h3>
+      <button class="modal-close" onclick="closeModal('catchModal')">×</button>
+    </div>
+    <div class="form-row"><label>Kuupäev</label><input type="date" class="input" id="catchDate"></div>
+    <div class="form-row"><label>Kala</label><select class="input" id="catchFish"></select></div>
+    <div class="form-row"><label>Asukoht</label><select class="input" id="catchPlace"></select></div>
+    <div class="form-row"><label>Kogus / kaal (kg)</label><input type="number" step=".1" class="input" id="catchAmount" placeholder="nt 1.2"></div>
+    <div class="form-row"><label>Püügiviis</label><select class="input" id="catchMethod">
+      <option value="võrk">Võrk</option>
+      <option value="põhjaõng">Põhjaõng (tonka)</option>
+      <option value="räimeõng">Räimeõng (sabik)</option>
+      <option value="käsiõng">Käsiõng / lihtõng</option>
+      <option value="spinning">Spinning</option>
+      <option value="lendõng">Lendõng</option>
+    </select></div>
+    <div class="form-row"><label>Märkused (sügavus, sööt, ilm)</label><input type="text" class="input" id="catchNotes" placeholder=""></div>
+    <button class="btn" onclick="saveCatch()">Salvesta</button>
+  </div>
+</div>
+
+<!-- Fish modal -->
+<div class="overlay" id="fishModal"><div class="modal" id="fishModalContent"></div></div>
+
+<!-- Place modal -->
+<div class="overlay" id="placeModal"><div class="modal" id="placeModalContent"></div></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+'use strict';
+
+// =====================================================================
+// KALADE ANDMEBAAS — põhjalik (sügavusprofiil, sööt, võrgu paigutus)
+// =====================================================================
+const FISH = {
+  meriforell: {
+    name: 'Mereforell',
+    emoji: '🐟',
+    latin: 'Salmo trutta morpha trutta',
+    minSize: 36,
+    bannedSeason: { from: '01-09', to: '30-11', area: 'Siseveekogudes (jõgedes). Meres jõesuudmealadel piirangud — Pühajõgi, Purtse, Selja, Loobu jt jõgedes alates 20.10!' },
+    behavior: {
+      spring: 'KEVAD on TIPPHOOAEG. Aktiivne kalda lähedal (1-5m), ideaalne veetemp 5-12°C. Toitub räimest, tobiast, ogalikest. Hommikul ja õhtul aktiivseim. Märtsis-aprillis võib veel hõbeline olla, juurde jõuab kuderändel olnud kalad.',
+      summer: 'Kõige soojema vee ajal liigub sügavamasse, vähem aktiivne. Tasub püüda öösel ja varahommikul (enne 7). Suvi pole parim aeg.',
+      autumn: 'TIPPHOOAEG! Septembris-oktoobris koondub jõesuude ette, valmistub kuderändeks. Aktiivne madalas (1-3m), eriti kivirannikutes. NB! Septembrist kuni 30. novembrini PÜÜK JÕGEDES KEELATUD! Mereforelli liigutab tugev tuul ja vihm — eelkõige tuule kestva järel.',
+      winter: 'Hõbedakarva talvine forell, paks ja maitsev. Püügis vaid kõige püüdlikumad. Aktiivne lühikest aega keskpäeval, kui päike vee veidi soojendab.'
+    },
+    bottom: 'Kivine, eelistab MUUTUVAT rannajoont (kivikuhjad, üksikud kivid, sügavuse "rant" ehk järsk muutus). Tasase rannajoonega kohad on halvad.',
+    depth: 'Kevad-sügis: 1-5m kalda lähedal. Suvi: 5-15m. Talv: 3-10m sügavamatel kohtadel.',
+    methods: {
+      primary: 'Spinning kaldalt — visked paralleelselt rannaga ja ka mere suunas. Lant 7-12g (kerge varustus, 2.4-3m ridv).',
+      net: 'NAKKEVÕRK silm 60-65mm, kõrgus 2-3m. PAIGUTUS: paralleelselt sügavusjoonega 3-5m sügavusel, 30-50m kaldast. Ühenda 2-3 võrku jadasse (60-100m). Paigaldatud risti kala liikumise teega. NB! Jõesuudmest (1500m raadiuses) sügisel keelatud!',
+      bait: 'Lant: metallist käsitöölant (Møre-Silver, Kunstmark), wobler. Loomulik sööt: räim, tobias, väike viidikas (tükeldatud).',
+      pole: 'Käsiõng räime või tobiaga liikuva söödaga. Vähem populaarne, aga toimib aprillis-mais kui mereforell on rannas väga lähedal.'
+    },
+    activeHours: 'Hommik 5-9, õhtu 18-22 (suvel 21-23). Hämarad ajad. Pilvise ilmaga kogu päev.',
+    weatherPref: 'TUUL: ideaalne mõõdukas (4-10 m/s) tuulepealsele rannikule (toob toidu sisse) kui vesi on 6-12°C. Külmema veega (1-5°C) eelista hoopis allatuult. ÕHURÕHK: langev (saabub torm) = aktiivne enne tormi! Stabiilne kõrge = vähem aktiivne.',
+    pressureNote: 'Forell tunnetab tormi: 24h enne fronti väga aktiivne. Pärast tormi: oota 1-2 päeva.',
+    moonNote: 'Täiskuu öösel: aktiivne nägemise tõttu. Noorkuu: aktiivne hommikul ja õhtul.',
+    notes: '⚠ Jõesuudmes 1500m raadiuses sügisel kuderände tõttu püük KEELATUD! Pühajõe, Purtse, Selja, Loobu jt jõgedes alates 20. oktoobrist 2025 lõhe ja meriforelli püük lubamatu.',
+    netPlacement: 'Võrk paralleelselt rannaga, sügavusjoonel 3-5m. Risti kala liikumise teega. Ankur mõlemast otsast 2-3kg. Üks ots 30m kaldast, teine 100m kaldast.'
+  },
+
+  lest: {
+    name: 'Lest',
+    emoji: '🐡',
+    latin: 'Platichthys flesus',
+    minSize: 21,
+    bannedSeason: null,
+    behavior: {
+      spring: 'Aprillis-mais aktiivne, liigub kalda lähedusse toituma pärast kudemist. Mai algusest paadipüük 5-10m sügavusel hea.',
+      summer: 'Aktiivne kogu suvi, liigub liivapõhjalistele madalikkudele toituma. Suvel madalam (3-7m).',
+      autumn: 'TIPPHOOAEG! Lest on hästi söönud, lihaval. Liigub kalda lähedusse, kuni novembrini. September-oktoober parim aeg põhjaõnge püügiks.',
+      winter: 'Tõmbub sügavamasse 10-25m, vähene aktiivsus. Mitte tasuv.'
+    },
+    bottom: 'LIIVAPÕHI on KÕIGE TÄHTSAM! Liiv-kruusa segu, mudane liiv, savine liiv. EI taha kivipõhja. Lameda põhjaga lahed ja madalikud.',
+    depth: '5-15m peamiselt, aprillis-juunis ka 2-5m kalda lähedal',
+    methods: {
+      primary: 'PÕHJAÕNG (tonka) — heidet 30-100m kaldast välja, raskust 30-80g. Kuni 3 konksu (nr 4-6).',
+      net: 'NAKKEVÕRK silm 55-65mm, lestavõrk on madal (1-1.5m). PAIGUTUS: RISTI sügavusjoonega — lest liigub madalast sügavasse ja vastupidi. 2-3 võrku jadas, sügavus 5-12m. Ankur 2-3kg.',
+      bait: 'Vihmauss (PARIM!), suur sõnnikuuss, krevett, kalalihatükid (silk, räim ribadeks), liivauss. Sööt peab olema värske.',
+      pole: 'Käsiõng paadist — sügavus 5-10m, raskus 20-40g, üks-kaks konksu (nr 4).'
+    },
+    activeHours: 'Hommik 4-8, õhtu 17-22. Pilvise ilmaga ka päeval aktiivne. Päike pikselt teravas vees vähem aktiivne.',
+    weatherPref: 'TUUL: vaikne kuni mõõdukas (alla 8 m/s). Tugev torm — kala lakkab toitumast, peidab end põhja sisse. ÕHURÕHK: stabiilne kõrgrõhkkond ideaalne. Langev rõhk võib lesta sügavale ajada.',
+    pressureNote: 'Lest reageerib õhurõhu langusele halvasti — eelistab stabiilset ilma. Oota 1-2 päeva pärast tormi.',
+    moonNote: 'Suvel täiskuu öö hea — lest tuleb madalasse toituma kuuvalguses.',
+    notes: 'Kõige stabiilsem söögikala! Suurus tavaliselt 200-600g, suurim kuni 1.5kg. Värskesööt on KRIITILINE — surnud uss ei toimi. Saaki tasub säilitada peaga koos (eluskala kvaliteediga).',
+    netPlacement: 'Võrk RISTI sügavusjoonega, mitte paralleelselt! Lest liigub mööda põhjapinda. Sügavus 5-12m. Liivapõhi peab olema. Vältida kivipõhja, sest võrk takerdub.'
+  },
+
+  siig: {
+    name: 'Siig (merisiig)',
+    emoji: '🐟',
+    latin: 'Coregonus lavaretus lavaretus',
+    minSize: 35,
+    bannedSeason: { from: '15-10', to: '30-11', area: 'Mõnedel piirkondadel (Pärnu jões alates 15.10, Ruhnu ümbrus alates 25.10). Soome lahes üldise keelu pole, kuid kuderändel arvesta seadusandlust.' },
+    behavior: {
+      spring: 'Maist aktiivne, liigub kalda lähedusse toituma. Sööb veeselgrootuid, putukavastseid, väikesi kalu. Räime mari mais on lemmik!',
+      summer: 'Aktiivne, eelistab jahedamat sügavamat vett (8-15m). Hommikul ja õhtul tuleb madalamasse (3-6m).',
+      autumn: 'KUDERÄND septembrist novembrini. Aktiivne enne kudemist. Vesi temperatuuriga 6-7°C käivitab kuderände. Kudealad: kivise/kruusase põhjaga lahed, koelmud 0,5-2m sügavusel.',
+      winter: 'Pärast kudemist tõmbub talvituma sügavamasse 15-30m. Vähe aktiivne. Talvel siiga harva.'
+    },
+    bottom: 'Eelistab kivise ja kruusase põhjaga alasid. Kudealadel kruusa-paemurd. Toitumiseks segapõhi (kivi-liiv).',
+    depth: '3-15m, kudealadel 0.5-2m. Suveöösel madalam (4-8m).',
+    methods: {
+      primary: 'NAKKEVÕRK silm 43-50mm (Soome lahes 45mm hea kompromiss kala suuruse ja seaduse järgi). 70mm liiga suur ei püüa. PAIGUTUS: paralleelselt rannaga 3-7m sügavusel hommiku ja õhtu, sügavamal (10-15m) päeval.',
+      net: 'Võrk silm 43-50mm (alammõõdule vastav). Kõrgus 2-3m. Sügavus 3-12m. Paigaldus risti kala liikumisteega.',
+      bait: 'Vihmauss, krevett, väike kala (viidikas). Sügisel: räime mari, putuka tõugud.',
+      pole: 'Käsiõng kärbsetõuguga või usse-kombinaadiga. Sügis on parim aeg. Sügavus 3-7m.'
+    },
+    activeHours: 'Õhtuhämar (videvik) ja öö, koidik. Kudemisajal ka päeval. Kõige magusam: 1h enne ja pärast päiksetõusu.',
+    weatherPref: 'TUUL: vaikne või nõrk (alla 6 m/s). Karm meri ajab sügavamale. ÕHURÕHK: stabiilne. Siig on rahulik kala — mõlemad muutused (langus ja tõus) hajutavad parve.',
+    pressureNote: 'Siig eelistab stabiilset ilma. Õhurõhu äkiline langus = parv hajub. Tõus stabiilses ilmas = aktiivseim.',
+    moonNote: 'Kudemine algab täiskuu järel oktoobris-novembris. Püügis täiskuu hea — siig liigub aktiivselt.',
+    notes: 'Siig oskab püüniseid VÄLTIDA — vajab puhast ja õigesti seatud võrku. Värvuselt hõbedakarva, võrgus halvasti nähtav. Suurus 0.5-1.5kg, kuni 4kg. Liha valge, magus.',
+    netPlacement: 'Võrk paralleelselt sügavusjoonega 5-10m, kalad liiguvad piki sama sügavust. Sügisel kuderändel võib panna jõesuude ette (NB: 1500m piirang!). Sile põhi parim, vetikatud halb.'
+  },
+
+  ahven: {
+    name: 'Ahven',
+    emoji: '🐠',
+    latin: 'Perca fluviatilis',
+    minSize: 19,
+    bannedSeason: null,
+    behavior: {
+      spring: 'Aprillis-mais kudeb taimerikkas kaldas. Pärast kudemist VÄGA aktiivne, kogu suve. Aktiivseim kevad-suvi-sügis.',
+      summer: 'Liigub PARVEDES, jälitab räime, kilu, viidikat. Aktiivne varahommikul ja õhtul. Päeva keskpäeval kuum aeg vähem aktiivne.',
+      autumn: 'TIPPHOOAEG! Suure parvedeks ühinemine, intensiivne toitumine talveks. Sügis on parim aeg suurte ahvenate ("kotikalade") jaoks.',
+      winter: 'Aktiivne ka talvel jää alt. Liigub sügavamale (5-10m), parvedes. Talipüüd populaarne.'
+    },
+    bottom: 'Universaalne — kõik põhjatüübid. Kalda taimestik (väikesed), kivipõhi, sügavamad nukid (suured). Toitumiskohtades käib regulaarselt.',
+    depth: '1-8m (väikesed), 5-12m (suured talvel)',
+    methods: {
+      primary: 'SPINNING (peamine!) väikese landiga (3-7g) — twister, vobler, jig. PÕHJAÕNG vihmaussiga toimib hästi.',
+      net: 'NAKKEVÕRK silm 30-45mm (39mm seaduslik miinimum). Kasut väikest silma — mitte üle 50mm. Sügavus 3-10m. Paigaldus mistahes asend.',
+      bait: 'Vihmauss (universaalne), kalatükid, väike viidikas (eluskalana). Kunstsöödad: mormõška, twister, väike vobler.',
+      pole: 'Käsiõng vihmaussiga — sööta liiguta üles-alla aeglaselt. Sööt peab olema 10-20cm põhjast üleval (taimestikus) või põhjas (vabas vees).'
+    },
+    activeHours: 'Hommik 5-10, õhtu 16-21. Pilvise ilmaga kogu päev. Kuum keskpäev passiivne.',
+    weatherPref: 'TUUL: mõõdukas (3-8 m/s) on hea — tekitab veepinnale virvendust, kala vähem ettevaatlik. Tugev tuul aja parved sügavale. ÕHURÕHK: ahven vähem tundlik, kõik faasid toimivad.',
+    pressureNote: 'Atmosfääri õhurõhu lang.võtm.lakkab. Tuule suuna muutus 24h jooksul = pause. Stabiilses õhurõhus aktiivne kogu päev.',
+    moonNote: 'Esimene jää ja noorkuu november-detsember = parim talve algul (10-12 päeva). Täiskuu päeval normaalne.',
+    notes: 'Kõige kättesaadavam söögikala! Kaal 100-400g (väikesed parvedes), suurim "kotikala" 600g+ (üksikud, röövivad). Kotikala püüdmiseks kasuta SUUREMAT lanti või eluskala.',
+    netPlacement: 'Ahvena võrk paigaldatakse kividerikkale alale 3-7m sügavusel. Asend: paralleelselt kalda taimestikuga või risti kala liikumisteega.'
+  },
+
+  haug: {
+    name: 'Haug',
+    emoji: '🦈',
+    latin: 'Esox lucius',
+    minSize: 50,
+    bannedSeason: { from: '01-03', to: '30-04', area: 'Kogu Eestis (kudemise tõttu)' },
+    behavior: {
+      spring: 'Märts-aprill PÜÜGIKEELD! Pärast kudemist (mai) — VÄGA aktiivne, "kevadhaug". Söömist kompenseerib.',
+      summer: 'Aktiivne kogu suvi, eriti hommikul ja õhtul. Ootab varitsuses taimestiku ääres. Päevane kala (rangelt päevase eluviisiga).',
+      autumn: 'TIPPHOOAEG! Sügis = haugi-aeg. Intensiivne söömine talveks. Septembris-oktoobris suurim aktiivsus. Kõhuke täis söögikala.',
+      winter: 'Veidi vähem aktiivne, aga tasub püüda jää alt sügavamatest kohtadest (3-5m).'
+    },
+    bottom: 'Taimerikas kalda äär, varjulised lahed, kivikuhjad. Vetikatihnik on lemmik. Avavees ka — varjub üksiku kivi taga.',
+    depth: '0.5-5m taimestiku ääres, suuremad ka avavees 5-10m',
+    methods: {
+      primary: 'SPINNING (peamine!) — wobler, jerkbait, jig 10-25g. TROLLING paadiga (vedel). Eluskala lant.',
+      net: 'NAKKEVÕRK silm 60-80mm. Kõrgus 2-3m. Sügavus 1-5m taimestiku ääres. Paigaldus paralleelselt rohu äärega.',
+      bait: 'Suuremad landid: wobler 8-15cm (Rapala, Salmo), jerkbait, spinner #4-5. Eluskala: viidikas, väike ahven. Vajalik METALLIST eesotsa lant — haugi hambad lõikavad nailoni läbi!',
+      pole: 'Käsiõng eluskalaga (viidikas, väike särg) ujukiga 1-2m sügavusel. Klassikaline meetod.'
+    },
+    activeHours: 'PÄEVANE kala. Hommik 7-10, õhtu 17-20. Päike all = aktiivne. Öösel ei toitu.',
+    weatherPref: 'TUUL: pärast tuulepauku väga aktiivne (lainetus toob söögikalad madalasse). Tuulepealne kallas hea. ÕHURÕHK: langev rõhk = aktiivne (tunneb tormi). Stabiilne kõrgrõhk = passiivne.',
+    pressureNote: 'Õhurõhu langus 24h enne fronti = haug söömas. Stabiilne kõrgrõhk päevi = haug ei toitu. Tunne fronte!',
+    moonNote: 'Täiskuu päeval normaalne (haug on päevane). Noorkuu hommikul aktiivseim.',
+    notes: 'PÜÜGIKEELD märts-aprill! Suurus 1-3kg tavaline, suurim üle 15kg. Hammastega ettevaatlikult — vajab metalleesotsa. Kõhus võib olla parasiite (laiuss) — keeda või sügavkülmuta enne söömist.',
+    netPlacement: 'Võrk taimestiku ääres paralleelselt rohuga, sügavus 1-3m. Vältida sügavat. Hommikune ja õhtune aeg parim.'
+  },
+
+  raim: {
+    name: 'Räim',
+    emoji: '🐟',
+    latin: 'Clupea harengus membras',
+    minSize: null,
+    bannedSeason: null,
+    behavior: {
+      spring: 'Mai-juuni KOEB rannikuvetes (madalates 2-10m). PARVEDES! Tipphooaeg sadamast õngepüügiks!',
+      summer: 'Liigub sügavamale (15-30m), parvedes. Vahel hommikul tuleb kalda lähedale toituma.',
+      autumn: 'September-oktoober uuesti rannikule (sügisräime). Saagid väiksemad kui kevadel, aga olemas. Sadamast õngepüük ja võrgupüük toimib.',
+      winter: 'Sügav (50-80m), hooajaväline harrastuspüüdjale.'
+    },
+    bottom: 'AVAVESI parvedes! Mitte põhjas — keskmistes ja pindmistes kihtides. Hommikul tuleb kalda äärde, kuhu päiksetõus toob.',
+    depth: 'Mai-juuni: 2-10m (sadamatest!), suvel-sügisel: 15-30m, talvel: 50m+',
+    methods: {
+      primary: 'RÄIMEÕNG (sabik) sadamakaist — väike õngeritv, raskus 30-50g, õngenööri otsas 5-10 väikest konksu (nr 12-16) hõbedaste flikuritega. Liiguta üles-alla 1-2m sügavusel.',
+      net: 'RÄIMEVÕRK silm 16-22mm (seaduslik 24-40mm). Madal (1.2-1.5m). Sügavus 2-8m parvede teel. Paigaldus: avaveeparalleelselt rannaga.',
+      bait: 'Räime ÕNGEPÜÜGIS sööta tavaliselt EI KASUTATA — räim haarab läikivat välimust. Kui kasutad: vihmauss, kreveti tükk.',
+      pole: 'Räimeõng sadamakaist, paadist 2-5m sügavusel. PEAB OLEMA hõbedased fliker-konksud või kärbeskonksud.'
+    },
+    activeHours: 'Hommik vara (4-8), õhtu (18-22). Sadamast päeval ka aktiivne mai-juunis.',
+    weatherPref: 'TUUL: vaikne meri parim. Tugev tuul ajab parved sügavale. Tuul kaldasse-poole = parv tuleb randa toituma!',
+    pressureNote: 'Räim tundlik tuule muutustele rohkem kui õhurõhu suhtes. Stabiilne ilm = parved liiguvad ennustatavalt.',
+    moonNote: 'Kuderänne mai-juuni täiskuu järel intensiivseim. Sadamast räimepüük ka noorkuul.',
+    notes: 'Olulisim söögikala koguse poolest. Suurus 12-22cm, kaal 30-80g. Käib TIHEDATES parvedes — kui tabad parve, terve võrk täis. Räime saab ka **õngega sadamast** — see on populaarne kevadine ja sügisene meelelahutuspüük! Sööt: hõbedased flikurid, räime ei sööta.',
+    netPlacement: 'Räimevõrk avavees parvede teel, sügavus 2-8m. Paigaldus paralleelselt kalda joonega kus parv liigub. NB! Mai-juuni kuderändel võib olla parvi otse kaldal — visatakse mujal.'
+  },
+
+  kilu: {
+    name: 'Kilu',
+    emoji: '🐟',
+    latin: 'Sprattus sprattus balticus',
+    minSize: null,
+    bannedSeason: null,
+    behavior: {
+      spring: 'Kudemine maikuus avameres. Väikesed parved kalda lähedusse harva.',
+      summer: 'Avavesi, sügav. Töönduslik traalpüük.',
+      autumn: 'Sügav vesi, harrastuspüügis vähe.',
+      winter: 'Sügav, hooajaväline.'
+    },
+    bottom: 'Avavesi keskel, sügav. Mitte rannikukala harrastajale.',
+    depth: '20-50m, peamiselt avameres',
+    methods: {
+      primary: 'TÖÖNDUSLIK TRAAL — harrastuspüügis kilu ei sa.',
+      net: 'Räimevõrk silm 16-20mm võib mõnikord juhtumisi kilu kinni jätta.',
+      bait: 'Pole rakendatav harrastuspüügis.',
+      pole: 'Räimeõnge sadamast saab vahel kilu juhuslikult — sama varustus mis räimele.'
+    },
+    activeHours: '—',
+    weatherPref: '—',
+    pressureNote: '—',
+    moonNote: '—',
+    notes: 'Pigem TÖÖNDUSLIK kala (sprat). Suurus 10-15cm. Tarbitakse peamiselt töödeldult (kilud õlis). Rannikult harrastuspüügiga praktiliselt ei saa, EXCEPT räimeõngega sadamast juhuslikult.',
+    netPlacement: '—'
+  }
+};
+
+// =====================================================================
+// LÄÄNE-VIRUMAA RANNIKUKOHAD (laiendatud Kaberneemest Narva-Jõesuuni)
+// =====================================================================
+const PLACES = [
+  // === LAHEMAA RAHVUSPARK (Harjumaa - Lääne-Virumaa piiril) ===
+  { id:'kaberneeme', name:'Kaberneeme', lat:59.5275, lon:25.1903, bottom:'Liiv-kivi segapõhi, kaitstud rand', depth:'2-7m kalda ääres', river:false, fish:['ahven','haug','meriforell','lest'], notes:'Lääne piir. Kaitstud rand sadama kõrval, perekalapüügiks hea. Liivane rand võimaldab lestapüüki, kivisemates kohtades ahven ja meriforell.' },
+  { id:'juminda', name:'Juminda neem', lat:59.6594, lon:25.5239, bottom:'Kivirannik, neeme tipp järsk', depth:'5-15m', river:false, fish:['meriforell','ahven','siig','lest'], notes:'Lahemaa läänepoolseim poolsaar. Klassikaline meriforellipüük neeme tipust. Kivipõhi, järsk sügavus.' },
+  { id:'parispea', name:'Pärispea', lat:59.6919, lon:25.7050, bottom:'Kivine, kaitstud Hara lahes', depth:'3-10m', river:false, fish:['meriforell','ahven','siig','haug'], notes:'Eesti põhjapoolseim manner-tipp (Purekkari neem läheduses). Tuule eest kaitse Hara lahest. Hea meriforellipüük.' },
+  { id:'viinistu', name:'Viinistu', lat:59.6406, lon:25.7878, bottom:'Kividerikkad rannad, segapõhi', depth:'4-12m', river:false, fish:['meriforell','ahven','siig','lest'], notes:'Kunstimuuseumi külje all sadam. Hea liinupärane vaade rannapilvede jälgimiseks (kuufaas!). Sadamast räimepüük mai-juunis.' },
+  { id:'loksa', name:'Loksa', lat:59.5786, lon:25.7203, bottom:'Hara lahe rannik, segapõhi', depth:'2-8m', river:false, fish:['ahven','lest','haug','meriforell','raim'], notes:'Loksa sadam. Mai-juunis räimepüük sadamakai pealt populaarne. Lihtne juurdepääs.' },
+  { id:'kasmu', name:'Käsmu', lat:59.6093, lon:25.9233, bottom:'Segapõhi — kivine ja liivane vahelduv', depth:'Käsmu lahes 2-8m, neeme tipus järsem 10-20m', river:false, fish:['ahven','haug','meriforell','siig','lest'], notes:'Käsmu poolsaar pakub kaitstud lahtesid (lääne tuule eest) ja avaranniku (idatuul). Vali pool tuule järgi! Lahedes hea haug, neemest spinning meriforellile. Klassikaline kalalubaküla.' },
+  { id:'vosu', name:'Võsu', lat:59.5800, lon:26.0428, bottom:'Liivane rand, kaitstud laht', depth:'1-5m', river:false, fish:['lest','ahven','haug','meriforell'], notes:'Pikk liivarand, perekalapüügiks parim. Lestapüük rannast, ahven kividerikkamates kohtades.' },
+  { id:'altja', name:'Altja', lat:59.6083, lon:26.0917, bottom:'Kivirannik, ajalooline kaluriküla', depth:'3-10m', river:false, fish:['meriforell','siig','ahven','lest'], notes:'Lahemaa kaluriküla, kus traditsioonilist püüki on harjutatud sajandeid. Kividerikkast kaldast meriforellile spinning.' },
+  { id:'vergi', name:'Vergi', lat:59.5898, lon:26.1031, bottom:'Liivane põhi domineerib, kividerikkad alad neeme ümber', depth:'3-10m kalda lähedal', river:false, fish:['lest','siig','ahven','meriforell','raim'], notes:'Vergi sadama ümbrus on populaarne lestapüügiks (liivapõhi). Sadamast itta jääb kaitstud rand. Räimepüük sadamakaist mai-juuni.' },
+  { id:'vainupea', name:'Vainupea', lat:59.5750, lon:26.4333, bottom:'Liivapõhi, kivisaared, kaitstud laht', depth:'2-8m', river:false, fish:['lest','ahven','siig','meriforell'], notes:'Vainupea on Lahemaa idaservas, hästi kaitstud kalastuskoht. Liivane laguun lestapüügile.' },
+
+  // === LÄÄNE-VIRUMAA RANNIK ===
+  { id:'eisma', name:'Eisma sadam', lat:59.5536, lon:26.3046, bottom:'Liivane põhi, kivisaared, kaitstud sadam', depth:'2-7m sadamas, 5-12m väljas', river:false, fish:['lest','ahven','siig','meriforell','raim'], notes:'⭐ Eisma sadam on KÕIGE TÄHTSAM andmejaam meie äpis (TalTech mõõtejaam!). Sadamakaist räimepüük mai-juuni-september. Liivapõhi lestale. Spinning meriforellile sadama kõrvalt.' },
+  { id:'eisma-rand', name:'Eisma rand', lat:59.5708, lon:26.2553, bottom:'Liiv ja kivisaared', depth:'2-8m', river:false, fish:['lest','ahven','siig','meriforell'], notes:'Eisma rand on kalastajate seas hinnatud. Liivane põhi sobib lestale, kivikohad meriforellile.' },
+  { id:'mahu', name:'Mahu', lat:59.5478, lon:26.5325, bottom:'Liivapõhi, väiksed laguunid', depth:'1-5m kalda ääres, kaugemal 8-12m', river:false, fish:['lest','ahven','haug'], notes:'Mahu rannik on madal ja liivane — ideaalne lest. Lähedal taimerikkad lahed haugile.' },
+  { id:'kunda', name:'Kunda', lat:59.5108, lon:26.5275, bottom:'Jõesuue (Kunda jõgi), settepõhi suudmes, edasi liiv', depth:'2-10m', river:true, riverName:'Kunda jõgi', fish:['meriforell','lest','siig','ahven'], notes:'⚠ KUNDA JÕESUUE: aastaringselt kalapüük 1000m raadiuses jõesuudmest KEELATUD! Sügisel kuderände tõttu mereforell siin koondub. Eemal 1000m+ ranniku peal lubatud.' },
+  { id:'kalvi', name:'Kalvi', lat:59.5469, lon:26.6025, bottom:'Liiv ja kivisaared, kaitstud laht', depth:'2-7m', river:false, fish:['lest','ahven','meriforell','siig'], notes:'Kalvi laht on kaitstud — hea vaiksema ilma kalapüük. Liivane laht rannas, kivisaared edasi.' },
+  { id:'letipea', name:'Letipea', lat:59.5631, lon:26.6717, bottom:'PANKRANNIK — kivine, kohati paas. Sügavus järsk!', depth:'5-20m kohe kalda lähedal, peajava 30-50m', river:false, fish:['meriforell','siig','ahven','lest','haug'], notes:'⭐ Klassikaline meriforellipüük koht! Pankrannik tähendab et sügavus 5m on kohe kaldast 5m kaugusel. Kivipõhi. Visake spinning otse rannalt.' },
+  { id:'aseri', name:'Aseri', lat:59.4519, lon:26.8786, bottom:'Pankrannik, kivine. Aseri sadam annab kaitset.', depth:'4-15m', river:false, fish:['meriforell','siig','ahven','lest'], notes:'Aseri pankrannik klassikaline kalastusala. Sadama lähedalt hea pääs, edasi mööda panka piki rannikut. Räimepüük sadamast.' },
+  { id:'purtse', name:'Purtse', lat:59.4356, lon:27.0539, bottom:'Jõesuue (Purtse jõgi), kivine ümbrus', depth:'3-10m', river:true, riverName:'Purtse jõgi', fish:['meriforell','lest','ahven','siig'], notes:'⚠ PURTSE JÕESUUE: Alates 20.10.2025 keelatud lõhe ja meriforelli püük Purtse jõel! Suudmealas (1000m raadiuses) kalapüük aastaringselt KEELATUD!' },
+  { id:'toila', name:'Toila', lat:59.4181, lon:27.5117, bottom:'Pankrannik, Pühajõe suue lähedal', depth:'5-15m', river:true, riverName:'Pühajõgi', fish:['meriforell','lest','ahven'], notes:'⚠ PÜHAJÕE SUUE: Alates 20.10.2025 keelatud lõhe ja meriforelli püük Pühajõel! Mere poolt 500m raadiuses 1.09-30.11 lubamatu. Mujal pankrannikul OK.' },
+  { id:'sillamae', name:'Sillamäe', lat:59.4011, lon:27.7617, bottom:'Pankrannik kohati, sadama läheduses settepõhi', depth:'5-12m', river:false, fish:['meriforell','lest','ahven','raim'], notes:'Sillamäe sadama lähedus annab kaitstud kohad. Edasi kirde poole jätkub pankrannik. Räimepüük sadamast.' },
+  { id:'narva-joesuu', name:'Narva-Jõesuu', lat:59.4592, lon:28.0436, bottom:'Liivane rannik, Narva jõe suudme lähedal', depth:'1-7m, edasi 10-20m', river:true, riverName:'Narva jõgi', fish:['meriforell','lest','ahven','siig'], notes:'⚠ NARVA JÕESUUE: 1000m raadiuses suudmest aastaringselt kalapüük keelatud! Eemalt rannalt — pikk liivarand lestapüügile suurepärane. Idapiirin.' }
+];
+
+// =====================================================================
+// PÜÜGIREEGLID 2026
+// =====================================================================
+const RULES = [
+  { title:'Lihtkäsiõng (1 ridv)', text:'TASUTA, vajalik vaid kalda omaniku luba eraomandil. Avalikul veekogul vaba.' },
+  { title:'Harrastuspüük 3 õngega', text:'Spinning, lendõng, käsiõng, põhjaõng (tonka), räimeõng, sikuti, lendõng — kuni 3 vahendit korraga. Tasu ei vaja merel ega tavalisele jõele/järvele.' },
+  { title:'Võrgupüük merel', text:'⚠ Vajab kalastuskaart Keskkonnaametist. Limit ja silmasuurus piirkonniti. Lääne-Virumaal kalendrikuu kohta määratud arv võrke.' },
+  { title:'Mereforell ja lõhe — JÕGEDES KEELATUD', text:'⚠ 1. SEPTEMBER – 30. NOVEMBER kuderände tõttu. Pärast 30.11 lubatud.' },
+  { title:'Mereforelli mere-keeluala', text:'⚠ Pühajõe, Purtse, Selja, Loobu, Pirita, Vääna jt jõed: ALATES 20.10.2025 keelatud lõhe ja meriforelli püük (mere poolt 500m raadiuses).' },
+  { title:'Aastaringne keeld jõesuudmes', text:'⚠ Kunda, Selja, Loobu, Valgejõe, Jägala, Pirita, Keila, Vääna, Vasalemma, Punapea jõed: 1000m suudmest aastaringselt KEELATUD.' },
+  { title:'Haug — KEELUAEG', text:'⚠ 1. MÄRTS – 30. APRILL kogu Eestis (kudemine).' },
+  { title:'Jõeforell', text:'⚠ Keeluaeg 15.09 – 31.01. Alammõõt 36 cm.' },
+  { title:'Alammõõdud (söögikalad)', text:'Mereforell: 36cm · Lest: 21cm · Siig: 35cm · Ahven: 19cm · Haug: 50cm. Alamõõdulised TAGASI VETTE!' },
+  { title:'Räim ja kilu', text:'Alammõõtu pole. Võrgu silmasuurus 24-40mm (räim/meritint), räimeõng kuni 10 konksu.' },
+  { title:'Püügimüük KEELATUD', text:'Harrastuspüügi saaki ei tohi MÜÜA. Ainult enda ja pere tarbeks.' },
+  { title:'2026 muudatused', text:'Alates 10.01.2026: kaluri saagist eraisikule müük max 10 kg korraga (lõhe max 2 kala). Karistus kuni 800€ füüsilisele isikule.' },
+  { title:'Võrku merre paigutamine', text:'Vahekaugus võrkude vahel min 100m. Jada max 700m alla 20m sügavusel. 50m juba püügil olevatest. Märgistamine: 2 lippu avaveepoolses, 1 lipp kaldapoolses otsas.' }
+];
+
+// =====================================================================
+// STATE
+// =====================================================================
+let workerUrl = localStorage.getItem('kp_worker') || '';
+let weatherData = null;
+let stationData = null;
+let forecastData = null;
+let currentTab = 'home';
+let map = null;
+let catches = JSON.parse(localStorage.getItem('kp_catches') || '[]');
+let pressureHistory = JSON.parse(localStorage.getItem('kp_pressure') || '[]');
+
+// =====================================================================
+// UTILITY
+// =====================================================================
+function $(id){return document.getElementById(id)}
+function getSeason(){const m=new Date().getMonth()+1;if(m>=3&&m<=5)return'spring';if(m>=6&&m<=8)return'summer';if(m>=9&&m<=11)return'autumn';return'winter'}
+function getSeasonName(s){return{spring:'Kevad',summer:'Suvi',autumn:'Sügis',winter:'Talv'}[s]}
+
+function isFishBanned(key){
+  const f=FISH[key];
+  if(!f.bannedSeason)return false;
+  const today=new Date(),day=today.getDate(),month=today.getMonth()+1;
+  const[fd,fm]=f.bannedSeason.from.split('-').map(Number);
+  const[td,tm]=f.bannedSeason.to.split('-').map(Number);
+  const tn=month*100+day,fn=fm*100+fd,toN=tm*100+td;
+  if(fn<=toN)return tn>=fn&&tn<=toN;
+  return tn>=fn||tn<=toN;
+}
+
+function daysUntilBan(key){
+  const f=FISH[key];
+  if(!f.bannedSeason)return null;
+  const today=new Date(),y=today.getFullYear();
+  const[fd,fm]=f.bannedSeason.from.split('-').map(Number);
+  const[td,tm]=f.bannedSeason.to.split('-').map(Number);
+  const banFrom=new Date(y,fm-1,fd);
+  const banTo=new Date(y,tm-1,td);
+  if(banTo<banFrom)banTo.setFullYear(y+1);
+  if(today>=banFrom&&today<=banTo){
+    return{daysToEnd:Math.ceil((banTo-today)/86400000),inBan:true};
+  }
+  if(today<banFrom){
+    return{daysToStart:Math.ceil((banFrom-today)/86400000),inBan:false};
+  }
+  banFrom.setFullYear(y+1);
+  return{daysToStart:Math.ceil((banFrom-today)/86400000),inBan:false};
+}
+
+function windDirEt(deg){
+  const dirs=['Põhja','Kirde','Ida','Kagu','Lõuna','Edel','Lääne','Loode'];
+  return dirs[Math.round(deg/45)%8];
+}
+function windArrow(deg){return['↓','↙','←','↖','↑','↗','→','↘'][Math.round(deg/45)%8]}
+function describeWind(s){if(s<2)return'Vaikne';if(s<5)return'Nõrk';if(s<10)return'Mõõdukas';if(s<15)return'Tugev';if(s<20)return'Väga tugev';return'Tormine'}
+
+// =====================================================================
+// KUUFAASI ARVUTUS (täpne SunCalc-i sarnane algoritm)
+// =====================================================================
+function getMoonPhase(d){
+  // d on Date objekt
+  d = d || new Date();
+  const Y=d.getFullYear(),M=d.getMonth()+1,D=d.getDate();
+  let r=Y%100;
+  r%=19;
+  if(r>9)r-=19;
+  r=(r*11)%30+M+D;
+  if(M<3)r+=2;
+  r-=(Y<2000)?4:8.3;
+  r=Math.floor(r+.5)%30;
+  if(r<0)r+=30;
+  // r on 0-29 (0=noorkuu, ~7=kasvav poolkuu, ~15=täiskuu, ~22=kahanev poolkuu)
+  return r;
+}
+
+function moonPhaseInfo(phase){
+  if(phase<=1.5||phase>=28.5)return{name:'Noorkuu',emoji:'🌑',short:'noorkuu',illuminated:0};
+  if(phase<=6.5)return{name:'Kasvav sirp',emoji:'🌒',short:'kasvav',illuminated:25};
+  if(phase<=8.5)return{name:'Esimene veerand',emoji:'🌓',short:'esimene veerand',illuminated:50};
+  if(phase<=13.5)return{name:'Kasvav kuu',emoji:'🌔',short:'kasvav kuu',illuminated:75};
+  if(phase<=15.5)return{name:'Täiskuu',emoji:'🌕',short:'täiskuu',illuminated:100};
+  if(phase<=20.5)return{name:'Kahanev kuu',emoji:'🌖',short:'kahanev',illuminated:75};
+  if(phase<=22.5)return{name:'Viimane veerand',emoji:'🌗',short:'viimane veerand',illuminated:50};
+  return{name:'Kahanev sirp',emoji:'🌘',short:'kahanev sirp',illuminated:25};
+}
+
+// =====================================================================
+// PÄIKE
+// =====================================================================
+function calcSun(date,lat,lon){
+  const rad=Math.PI/180;
+  const N=Math.floor((date-new Date(date.getFullYear(),0,0))/86400000);
+  const lngHour=lon/15;
+  function getTime(rising){
+    const t=rising?N+(6-lngHour)/24:N+(18-lngHour)/24;
+    const M=.9856*t-3.289;
+    let L=M+1.916*Math.sin(M*rad)+.02*Math.sin(2*M*rad)+282.634;
+    L=(L+360)%360;
+    let RA=Math.atan(.91764*Math.tan(L*rad))/rad;
+    RA=(RA+360)%360;
+    const Lq=Math.floor(L/90)*90,RAq=Math.floor(RA/90)*90;
+    RA=(RA+(Lq-RAq))/15;
+    const sinDec=.39782*Math.sin(L*rad);
+    const cosDec=Math.cos(Math.asin(sinDec));
+    const cosH=(Math.cos(90.833*rad)-(sinDec*Math.sin(lat*rad)))/(cosDec*Math.cos(lat*rad));
+    if(cosH>1||cosH<-1)return null;
+    const H=rising?(360-Math.acos(cosH)/rad)/15:(Math.acos(cosH)/rad)/15;
+    let T=H+RA-.06571*t-6.622;
+    T=(T-lngHour+24)%24;
+    return T;
+  }
+  function fmtTime(t){
+    if(t===null)return'—';
+    const h=Math.floor(t),m=Math.floor((t-h)*60);
+    const localOffset=date.getTimezoneOffset()/-60;
+    const localH=(h+localOffset+24)%24;
+    return`${String(Math.floor(localH)).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+  }
+  return{
+    rise:fmtTime(getTime(true)),
+    set:fmtTime(getTime(false))
+  };
+}
+
+// =====================================================================
+// ILMA LAADIMINE — kombineerib Workeri ja Open-Meteo
+// =====================================================================
+async function loadWeather(){
+  const lat=59.55,lon=26.30; // Eisma
+  
+  let usedSource='Open-Meteo (üldine)';
+  
+  // 1. Proovi Workerit (Ilmateenistus — kohalikud jaamad)
+  if(workerUrl){
+    try{
+      const r=await fetch(workerUrl+'?source=ilmateenistus');
+      if(r.ok){
+        const d=await r.json();
+        if(d.stations&&d.stations.length){
+          // Eelistame Kunda jaama (Lääne-Virumaal)
+          const kunda=d.stations.find(s=>s.name.includes('Kunda'));
+          const loksa=d.stations.find(s=>s.name.includes('Loksa'));
+          const station=kunda||loksa||d.stations[0];
+          stationData=station;
+          $('locationName').textContent=station.name+' (Ilmateenistus)';
+          usedSource='Ilmateenistus · '+station.name;
+          
+          // Salvesta õhurõhk pressureHistory'sse
+          if(station.airPressure){
+            pressureHistory.push({t:Date.now(),p:station.airPressure});
+            pressureHistory=pressureHistory.filter(x=>Date.now()-x.t<86400000); // 24h
+            localStorage.setItem('kp_pressure',JSON.stringify(pressureHistory));
+          }
+        }
+      }
+    }catch(e){console.warn('Worker viga:',e)}
+  }
+  
+  // 2. Open-Meteo prognoos (alati)
+  try{
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`+
+      `&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl`+
+      `&hourly=temperature_2m,precipitation_probability,wind_speed_10m,wind_direction_10m`+
+      `&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,wind_direction_10m_dominant,precipitation_sum,weather_code`+
+      `&timezone=Europe%2FTallinn&forecast_days=4`;
+    const r=await fetch(url);
+    const d=await r.json();
+    
+    weatherData={
+      temp:d.current.temperature_2m,
+      feels:d.current.apparent_temperature,
+      isDay:d.current.is_day,
+      precip:d.current.precipitation,
+      cloud:d.current.cloud_cover,
+      wind:d.current.wind_speed_10m,
+      gusts:d.current.wind_gusts_10m,
+      windDir:d.current.wind_direction_10m,
+      pressure:d.current.pressure_msl,
+      humidity:d.current.relative_humidity_2m,
+      sunrise:d.daily.sunrise[0],
+      sunset:d.daily.sunset[0],
+    };
+    
+    // Kui jaama andmeid pole, kasuta Open-Meteot
+    if(!stationData){
+      stationData={
+        name:'Open-Meteo Eisma',
+        airTemp:weatherData.temp,
+        airPressure:weatherData.pressure,
+        windSpeed:weatherData.wind,
+        windGust:weatherData.gusts,
+        windDir:weatherData.windDir,
+        precip:weatherData.precip,
+        humidity:weatherData.humidity,
+        waterTemp:null
+      };
+      
+      if(weatherData.pressure){
+        pressureHistory.push({t:Date.now(),p:weatherData.pressure});
+        pressureHistory=pressureHistory.filter(x=>Date.now()-x.t<86400000);
+        localStorage.setItem('kp_pressure',JSON.stringify(pressureHistory));
+      }
+    }
+    
+    forecastData=d.daily;
+    
+    // Veetemperatuur Marine API-st
+    try{
+      const mUrl=`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&current=sea_surface_temperature&timezone=Europe%2FTallinn`;
+      const mr=await fetch(mUrl);
+      const md=await mr.json();
+      if(md.current?.sea_surface_temperature!==null){
+        weatherData.seaTemp=md.current.sea_surface_temperature;
+        if(stationData&&!stationData.waterTemp)stationData.waterTemp=md.current.sea_surface_temperature;
+      }
+    }catch(e){}
+    
+    weatherData.source=usedSource;
+    
+    renderWeather();
+    renderRecommendation();
+    renderForecast();
+    renderMoon();
+    renderSeasonalInfo();
+    renderAlerts();
+  }catch(e){
+    $('weatherContent').innerHTML='<p style="color:white">⚠ Ei saanud ilmainfot. '+e.message+'</p>';
+  }
+}
+
+// =====================================================================
+// RENDER: ILM
+// =====================================================================
+function renderWeather(){
+  if(!weatherData)return;
+  const w=weatherData,s=stationData||{};
+  let icon='☀️';
+  if(w.cloud>80)icon='☁️';
+  else if(w.cloud>50)icon='⛅';
+  else if(w.cloud>20)icon='🌤️';
+  if(w.precip>.1)icon='🌧️';
+  if(!w.isDay)icon=w.cloud>50?'☁️':'🌙';
+  
+  let desc=w.isDay?'Päev':'Öö';
+  if(w.cloud>80)desc+=', pilves';
+  else if(w.cloud>30)desc+=', vahepilves';
+  else desc+=', selge';
+  if(w.precip>.1)desc+=', sajab';
+  
+  // Trendi arvutus
+  const pTrend=calcPressureTrend();
+  
+  $('weatherContent').innerHTML=`
+    <div class="weather-main">
+      <div class="weather-icon">${icon}</div>
+      <div>
+        <div class="weather-temp">${Math.round(s.airTemp||w.temp)}°</div>
+        <div class="weather-desc">${desc} · tuju ${Math.round(w.feels)}°</div>
+      </div>
+    </div>
+    <div class="weather-grid">
+      <div class="weather-stat">
+        <div class="weather-stat-lbl">💨 Tuul</div>
+        <div class="weather-stat-val">${(s.windSpeed||w.wind).toFixed(1)} m/s ${windArrow(s.windDir||w.windDir)}</div>
+        <div class="weather-stat-sub">${windDirEt(s.windDir||w.windDir)} · puhang ${(s.windGust||w.gusts||0).toFixed(1)}</div>
+      </div>
+      <div class="weather-stat">
+        <div class="weather-stat-lbl">🌡️ Vesi</div>
+        <div class="weather-stat-val">${(s.waterTemp!==null&&s.waterTemp!==undefined)?s.waterTemp.toFixed(1)+'°':'—'}</div>
+        <div class="weather-stat-sub">Läänemeri</div>
+      </div>
+      <div class="weather-stat">
+        <div class="weather-stat-lbl">🔻 Õhurõhk</div>
+        <div class="weather-stat-val">${Math.round(s.airPressure||w.pressure)} hPa ${pTrend.icon}</div>
+        <div class="weather-stat-sub">${pTrend.text}</div>
+      </div>
+      <div class="weather-stat">
+        <div class="weather-stat-lbl">🌅 Päike</div>
+        <div class="weather-stat-val">${new Date(w.sunrise).toLocaleTimeString('et-EE',{hour:'2-digit',minute:'2-digit'})} – ${new Date(w.sunset).toLocaleTimeString('et-EE',{hour:'2-digit',minute:'2-digit'})}</div>
+      </div>
+    </div>
+    <div class="weather-source">Allikas: ${w.source||'Open-Meteo'}</div>
+  `;
+}
+
+function calcPressureTrend(){
+  if(pressureHistory.length<3)return{icon:'',text:'Stabiilne'};
+  const sorted=pressureHistory.sort((a,b)=>a.t-b.t);
+  const oldest=sorted[0].p,newest=sorted[sorted.length-1].p;
+  const diff=newest-oldest;
+  if(Math.abs(diff)<.5)return{icon:'→',text:'Stabiilne'};
+  if(diff>2)return{icon:'↑↑',text:'Tõuseb kiiresti'};
+  if(diff>0)return{icon:'↑',text:'Tõuseb'};
+  if(diff<-2)return{icon:'↓↓',text:'Langeb kiiresti! 🐟'};
+  return{icon:'↓',text:'Langeb'};
+}
+
+// =====================================================================
+// RENDER: SOOVITUS
+// =====================================================================
+function renderRecommendation(){
+  if(!weatherData)return;
+  const w=weatherData,s=stationData||{};
+  const season=getSeason(),month=new Date().getMonth()+1,hour=new Date().getHours();
+  const phase=getMoonPhase(),moon=moonPhaseInfo(phase);
+  
+  // Skoor
+  let score=3;
+  let reasons=[];
+  let suggestedFish=[];
+  
+  // Tuul
+  const wind=s.windSpeed||w.wind;
+  if(wind<3){score++;reasons.push('vaikne meri')}
+  else if(wind>12){score--;reasons.push('liiga tugev tuul')}
+  else if(wind>=3&&wind<=8)reasons.push('mõõdukas tuul (hea)');
+  
+  // Sademed
+  if(w.precip>1){score--;reasons.push('vihm')}
+  
+  // Veetemp
+  const sT=s.waterTemp||w.seaTemp;
+  if(sT!==null&&sT!==undefined){
+    if(season==='spring'&&sT>=5&&sT<=12){score++;suggestedFish.push('meriforell');reasons.push(`vesi ${sT.toFixed(1)}° — meriforell`)}
+    if(season==='autumn'&&sT>=6&&sT<=12){score++;suggestedFish.push('siig','lest');reasons.push(`vesi ${sT.toFixed(1)}° — siig & lest`)}
+    if(season==='summer'&&sT>14){suggestedFish.push('lest','ahven');reasons.push(`vesi ${sT.toFixed(1)}°`)}
+  }
+  
+  // Õhurõhk
+  const trend=calcPressureTrend();
+  if(trend.icon==='↓↓'){score++;reasons.push('õhurõhu langus → röövkalad aktiivsed!');suggestedFish.push('haug','meriforell')}
+  if(trend.icon==='→'){reasons.push('stabiilne rõhk — siig/lest')}
+  
+  // Sesoon
+  if(month===5||month===6){suggestedFish.push('raim');reasons.push('räimekuu!')}
+  if(month>=9&&month<=11){suggestedFish.push('lest','ahven');if(!isFishBanned('meriforell'))suggestedFish.push('meriforell')}
+  if(month===4||month>=5){if(!isFishBanned('haug'))suggestedFish.push('haug')}
+  
+  // Kuufaas
+  if(moon.illuminated>=75)reasons.push(`${moon.short} → öine püük hea`);
+  
+  // Filtreeri keeluajad
+  suggestedFish=[...new Set(suggestedFish)].filter(f=>!isFishBanned(f));
+  
+  score=Math.max(1,Math.min(5,score));
+  const stars='⭐'.repeat(score)+'☆'.repeat(5-score);
+  const fishList=suggestedFish.slice(0,3).map(f=>FISH[f].name).join(', ')||'üldised — vt sesoon';
+  
+  // Soovitatud koht tuule järgi
+  const wDir=s.windDir||w.windDir;
+  let placeName='Eisma';
+  if(wDir>=45&&wDir<=135){placeName='Käsmu (lääne pool kaitse)';}
+  else if(wDir>=225&&wDir<=315){placeName='Aseri / Letipea (ida pool kaitse)';}
+  else placeName='Eisma / Letipea';
+  
+  $('recBox').innerHTML=`
+    <div class="rec">
+      <h3><span class="live-dot"></span>Tänase päeva soovitus ${stars}</h3>
+      <p><strong>Kalad:</strong> ${fishList}</p>
+      <p><strong>Koht:</strong> ${placeName}</p>
+      <p style="margin-top:6px;font-size:.74rem">${reasons.join(' · ')}</p>
+    </div>
+  `;
+}
+
+// =====================================================================
+// RENDER: 4-PÄEVANE PROGNOOS
+// =====================================================================
+function renderForecast(){
+  if(!forecastData)return;
+  const days=forecastData;
+  let html='';
+  for(let i=0;i<days.time.length&&i<4;i++){
+    const date=new Date(days.time[i]);
+    const dayName=['P','E','T','K','N','R','L'][date.getDay()];
+    const tempMax=Math.round(days.temperature_2m_max[i]);
+    const tempMin=Math.round(days.temperature_2m_min[i]);
+    const wind=days.wind_speed_10m_max[i].toFixed(0);
+    const windDir=days.wind_direction_10m_dominant[i];
+    const precip=days.precipitation_sum[i];
+    const wcode=days.weather_code[i];
+    
+    let icon='☀️';
+    if(wcode>=3&&wcode<=48)icon='☁️';
+    else if(wcode>=51&&wcode<=67)icon='🌧️';
+    else if(wcode>=71&&wcode<=86)icon='❄️';
+    else if(wcode>=95)icon='⛈️';
+    
+    // Prognoosi skoor
+    let dayScore=3;
+    if(wind<8)dayScore++;
+    if(wind>14)dayScore--;
+    if(precip>5)dayScore--;
+    dayScore=Math.max(1,Math.min(5,dayScore));
+    
+    html+=`<div class="forecast-day">
+      <div class="fd-day">${i===0?'Täna':dayName}</div>
+      <div class="fd-icon">${icon}</div>
+      <div class="fd-temp">${tempMax}° / ${tempMin}°</div>
+      <div class="fd-wind">${windArrow(windDir)} ${wind}m/s</div>
+      <div class="fd-score">${'⭐'.repeat(dayScore)}</div>
+    </div>`;
+  }
+  $('forecastBox').innerHTML=html;
+}
+
+// =====================================================================
+// RENDER: KUUFAAS JA PÄIKE
+// =====================================================================
+function renderMoon(){
+  const today=new Date();
+  const phase=getMoonPhase(today);
+  const moon=moonPhaseInfo(phase);
+  
+  let fishingTip='';
+  if(moon.illuminated>=75)fishingTip='Kõrge valgus öösel — meriforell ja haug aktiivsed öösel ja koidikul. Mereforell saab paremini saaki näha.';
+  else if(moon.illuminated<=25)fishingTip='Pime öö — kalad toituvad rohkem koidikul ja õhtul. Hommikune ja õhtune püük parim.';
+  else fishingTip='Üleminekufaas — kalad kohanevad, normaalne aktiivsus. Stabiilne aeg.';
+  
+  $('moonBox').innerHTML=`
+    <div class="flex-row" style="margin-bottom:8px">
+      <span class="moon-icon" style="font-size:2rem">${moon.emoji}</span>
+      <div>
+        <div style="font-weight:700;font-size:.92rem">${moon.name}</div>
+        <div class="text-xs">Valgus ${moon.illuminated}% · faasipäev ${phase}</div>
+      </div>
+    </div>
+    <div class="alert alert-info" style="margin-bottom:8px">
+      <span class="alert-icon">🎣</span>
+      <div>${fishingTip}</div>
+    </div>
+    <div class="text-xs">Päike täna: ${weatherData?new Date(weatherData.sunrise).toLocaleTimeString('et-EE',{hour:'2-digit',minute:'2-digit'}):'?'} - ${weatherData?new Date(weatherData.sunset).toLocaleTimeString('et-EE',{hour:'2-digit',minute:'2-digit'}):'?'}</div>
+  `;
+}
+
+// =====================================================================
+// RENDER: ALARMID JA HOIATUSED
+// =====================================================================
+function renderAlerts(){
+  let html='';
+  
+  // Keeluaja alarmid
+  Object.keys(FISH).forEach(k=>{
+    const f=FISH[k];
+    if(!f.bannedSeason)return;
+    const ban=daysUntilBan(k);
+    if(!ban)return;
+    
+    if(ban.inBan&&ban.daysToEnd<=14){
+      html+=`<div class="alert alert-info">
+        <span class="alert-icon">📅</span>
+        <div><strong>${f.emoji} ${f.name}</strong> — keeluaeg lõpeb <strong>${ban.daysToEnd} päeva pärast</strong></div>
+      </div>`;
+    } else if(!ban.inBan&&ban.daysToStart<=14){
+      html+=`<div class="alert alert-warn">
+        <span class="alert-icon">⚠️</span>
+        <div><strong>${f.emoji} ${f.name}</strong> — keeluaeg algab <strong>${ban.daysToStart} päeva pärast</strong>! Käi püüdmas, kuni veel võimalus.</div>
+      </div>`;
+    } else if(ban.inBan){
+      html+=`<div class="alert alert-banned">
+        <span class="alert-icon">⛔</span>
+        <div><strong>${f.emoji} ${f.name} on KEELUAJAS</strong> ${f.bannedSeason.from}–${f.bannedSeason.to}<br><span class="text-xs">${f.bannedSeason.area}</span></div>
+      </div>`;
+    }
+  });
+  
+  // Õhurõhu alarm
+  const trend=calcPressureTrend();
+  if(trend.icon==='↓↓'){
+    html+=`<div class="alert alert-good">
+      <span class="alert-icon">🌟</span>
+      <div><strong>Õhurõhk langeb kiiresti!</strong> Front saabub. Röövkalad (haug, meriforell, ahven) söövad enne tormi. Mine kohe!</div>
+    </div>`;
+  }
+  
+  // Tuule alarm
+  const wind=stationData?.windSpeed||weatherData?.wind;
+  if(wind&&wind>15){
+    html+=`<div class="alert alert-warn">
+      <span class="alert-icon">💨</span>
+      <div><strong>Tugev tuul ${wind.toFixed(1)} m/s.</strong> Lest ja siig peituvad. Spinning meriforellile tuulepealsest rannikult võib töötada.</div>
+    </div>`;
+  }
+  
+  $('alertBox').innerHTML=html;
+}
+
+// =====================================================================
+// RENDER: HOOAEG / SESOONNE INFO
+// =====================================================================
+function renderSeasonalInfo(){
+  const today=new Date();
+  $('todayDate').textContent=today.toLocaleDateString('et-EE',{weekday:'long',day:'numeric',month:'long'});
+  
+  const month=today.getMonth()+1;
+  let tip='';
+  if(month===3||month===4)tip='🌱 Kevad: jää lahkub. Lest ja ahven aktiveeruvad. Meriforell kalda lähedal kui vesi 6°+. NB! Haug keeluajas.';
+  else if(month===5)tip='🌸 RÄIMEKUU! Räim parvedes kalda lähedal — sadamast õngepüük. Haug pärast kudemist väga aktiivne.';
+  else if(month===6)tip='🌿 Räimekuderänne lõppemas, kuid sadamatest ikka head saagid. Lest ja ahven aktiivsed.';
+  else if(month>=7&&month<=8)tip='☀️ Suvi: hommikud ja õhtud kõige paremad. Ahven parvedes, lest liivapõhjadel. Päeva keskel kuum.';
+  else if(month===9)tip='🍂 SÜGIS — TIPPHOOAEG! Mereforell jõesuude ette (NB! keeluaeg algab 1.09!), lest kalda lähedal, siig kuderändel.';
+  else if(month===10)tip='🍁 Lõhe ja meriforelli MERE-keeluaeg algab 20.10 mõnedes jõesuudmetes! Lest endiselt aktiivne.';
+  else if(month===11)tip='🌫 Hilissügis: lest aktiivne kuni esimese jää. Meriforell pärast 30.11 jälle lubatud jõgedes.';
+  else if(month===12)tip='❄️ Talv algab. Esimesed jää ahvenad. Meriforell taas kõigis jõgedes lubatud.';
+  else tip='❄️ Talv: ahven jää alt, mõni meriforellipüüdja kaldal.';
+  
+  $('seasonalInfo').innerHTML=`<div class="alert alert-info"><span class="alert-icon">💡</span><div>${tip}</div></div>`;
+}
+
+// =====================================================================
+// RENDER: KALADE NIMEKIRI
+// =====================================================================
+function renderFishGrid(){
+  const month=new Date().getMonth()+1;
+  let html='';
+  Object.entries(FISH).forEach(([k,f])=>{
+    const banned=isFishBanned(k);
+    let recommended=false;
+    if(!banned){
+      if(month===5||month===6){if(k==='raim')recommended=true}
+      if(month>=9&&month<=11){if(['lest','ahven','meriforell','siig'].includes(k))recommended=true}
+      if(month===4||month===5){if(k==='haug'&&!banned)recommended=true}
+    }
+    
+    html+=`<div class="fish-card ${banned?'banned':''} ${recommended?'recommended':''}" onclick="showFishDetail('${k}')">
+      <div class="fish-emoji">${f.emoji}</div>
+      <div class="fish-name">${f.name}</div>
+      <div class="fish-meta">${f.minSize?'min '+f.minSize+'cm':'koguselised'}</div>
+      ${banned?'<span class="fish-badge banned">KEELUAEG</span>':recommended?'<span class="fish-badge rec">⭐ HOOAEG</span>':'<span class="fish-badge active">LUBATUD</span>'}
+    </div>`;
+  });
+  $('fishGrid').innerHTML=html;
+}
+
+// =====================================================================
+// FISH DETAIL MODAL
+// =====================================================================
+function showFishDetail(key){
+  const f=FISH[key],season=getSeason();
+  const banned=isFishBanned(key);
+  
+  let html=`<div class="modal-h">
+    <h3>${f.emoji} ${f.name}</h3>
+    <button class="modal-close" onclick="closeModal('fishModal')">×</button>
+  </div>`;
+  
+  html+=`<p class="text-sm" style="color:var(--text2);margin-bottom:10px">${f.latin}</p>`;
+  
+  if(banned){
+    html+=`<div class="alert alert-banned">
+      <span class="alert-icon">⛔</span>
+      <div><strong>KEELUAEG</strong><br>${f.bannedSeason.from} – ${f.bannedSeason.to}<br><span class="text-xs">${f.bannedSeason.area}</span></div>
+    </div>`;
+  }
+  
+  if(f.minSize){
+    html+=`<div class="alert alert-info">
+      <span class="alert-icon">📏</span>
+      <div><strong>Alammõõt: ${f.minSize} cm</strong> — alamõõdulised tagasi vette.</div>
+    </div>`;
+  }
+  
+  // Tänase sesooni käitumine
+  html+=`<div class="detail-section">
+    <div class="detail-h">📅 ${getSeasonName(season)} — käitumine</div>
+    <div class="detail-content">${f.behavior[season]}</div>
+  </div>`;
+  
+  // Põhi & sügavus
+  html+=`<div class="detail-section">
+    <div class="detail-h">🪨 Põhi ja sügavus</div>
+    <div class="detail-content"><strong>Põhi:</strong> ${f.bottom}<br><strong>Sügavus:</strong> ${f.depth}</div>
+  </div>`;
+  
+  // Püügiviisid
+  html+=`<div class="detail-section">
+    <div class="detail-h">🎣 Püügiviisid</div>
+    <div class="detail-content">
+      <p><strong>⭐ Peamine:</strong> ${f.methods.primary}</p>
+      <p style="margin-top:6px"><strong>🕸 Võrk:</strong> ${f.methods.net}</p>
+      <p style="margin-top:6px"><strong>🐛 Sööt:</strong> ${f.methods.bait}</p>
+      <p style="margin-top:6px"><strong>🎣 Õng:</strong> ${f.methods.pole}</p>
+    </div>
+  </div>`;
+  
+  // Võrgu paigutus eraldi
+  if(f.netPlacement){
+    html+=`<div class="detail-section">
+      <div class="detail-h">📐 Võrgu paigutus</div>
+      <div class="detail-content">${f.netPlacement}</div>
+    </div>`;
+  }
+  
+  // Aktiivsus ja ilm
+  html+=`<div class="detail-section">
+    <div class="detail-h">🕐 Aktiivseim aeg</div>
+    <div class="detail-content">${f.activeHours}</div>
+  </div>`;
+  
+  html+=`<div class="detail-section">
+    <div class="detail-h">🌬 Tuul ja õhurõhk</div>
+    <div class="detail-content">${f.weatherPref}<br><br><strong>Õhurõhk:</strong> ${f.pressureNote}</div>
+  </div>`;
+  
+  if(f.moonNote){
+    html+=`<div class="detail-section">
+      <div class="detail-h">🌙 Kuufaas</div>
+      <div class="detail-content">${f.moonNote}</div>
+    </div>`;
+  }
+  
+  if(f.notes){
+    html+=`<div class="alert alert-warn">
+      <span class="alert-icon">💡</span>
+      <div>${f.notes}</div>
+    </div>`;
+  }
+  
+  // Soovituslikud kohad
+  const goodPlaces=PLACES.filter(p=>p.fish.includes(key));
+  if(goodPlaces.length){
+    html+=`<div class="detail-section">
+      <div class="detail-h">📍 Head kohad</div>
+      <ul class="detail-list">`;
+    goodPlaces.forEach(p=>{
+      const warn=p.river&&(key==='meriforell'||key==='siig')?' ⚠ Jõesuue!':'';
+      html+=`<li onclick="closeModal('fishModal');showPlaceDetail('${p.id}')" style="cursor:pointer">
+        <strong>${p.name}</strong>${warn}<br>
+        <span class="text-xs">${p.bottom.split(',')[0]} · ${p.depth}</span>
+      </li>`;
+    });
+    html+='</ul></div>';
+  }
+  
+  // Tänase ilmaga sobivus
+  if(weatherData){
+    const w=weatherData,s=stationData||{};
+    let fitness=3,notes=[];
+    const wind=s.windSpeed||w.wind;
+    const sT=s.waterTemp||w.seaTemp;
+    
+    if(key==='lest'&&wind<8){fitness++;notes.push('vaikne meri sobib lestale')}
+    if(key==='meriforell'&&wind>=4&&wind<=10){fitness++;notes.push('mõõdukas tuul lainetab toidu kalda äärde')}
+    if(key==='haug'&&w.isDay){fitness++;notes.push('haug on päevane')}
+    if(sT){
+      if(key==='meriforell'&&sT>=5&&sT<=12){fitness++;notes.push(`vesi ${sT.toFixed(1)}° — ideaalne`)}
+      if(key==='lest'&&sT>8){fitness++;notes.push(`vesi ${sT.toFixed(1)}° — sobib`)}
+      if(key==='siig'&&sT>=6&&sT<=14){fitness++;notes.push(`vesi ${sT.toFixed(1)}°`)}
+    }
+    
+    const trend=calcPressureTrend();
+    if(trend.icon==='↓↓'&&['haug','meriforell','ahven'].includes(key)){fitness++;notes.push('õhurõhu langus = aktiivne!')}
+    
+    fitness=Math.max(1,Math.min(5,fitness));
+    const stars='⭐'.repeat(fitness)+'☆'.repeat(5-fitness);
+    html+=`<div class="alert alert-good">
+      <span class="alert-icon">🎯</span>
+      <div><strong>Tänane sobivus: ${stars}</strong>${notes.length?'<br>'+notes.join(' · '):''}</div>
+    </div>`;
+  }
+  
+  $('fishModalContent').innerHTML=html;
+  $('fishModal').classList.add('show');
+}
+
+// =====================================================================
+// PLACE LIST + MAP
+// =====================================================================
+function renderPlaceList(){
+  let html='';
+  PLACES.forEach(p=>{
+    const fishEmojis=p.fish.map(k=>FISH[k]?.emoji).filter(Boolean).join(' ');
+    const warn=p.river?'⚠️':'📍';
+    html+=`<div class="place-card" onclick="showPlaceDetail('${p.id}')">
+      <div class="place-name">${warn} ${p.name}</div>
+      <div class="place-info">${fishEmojis}</div>
+      <div class="place-info">${p.bottom.split(',')[0]} · ${p.depth}</div>
+      ${p.river?'<div class="place-warn">⚠ Jõesuue — kontrolli reegleid</div>':''}
+    </div>`;
+  });
+  $('placeList').innerHTML=html;
+}
+
+function initMap(){
+  if(map)return;
+  map=L.map('mapContainer').setView([59.55,26.30],8);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:18,attribution:'© OpenStreetMap'
+  }).addTo(map);
+  
+  PLACES.forEach(p=>{
+    const m=L.marker([p.lat,p.lon]).addTo(map);
+    const warn=p.river?'<br><strong style="color:#e53e3e">⚠ JÕESUUE — keeluala 1000m raadiuses!</strong>':'';
+    m.bindPopup(`<strong>${p.name}</strong>${warn}<br><span style="font-size:.78rem">${p.bottom}</span><br><a href="javascript:void(0)" onclick="showPlaceDetail('${p.id}')">Detailid →</a>`);
+  });
+}
+
+function showPlaceDetail(id){
+  const p=PLACES.find(x=>x.id===id);
+  if(!p)return;
+  const season=getSeason();
+  
+  let html=`<div class="modal-h">
+    <h3>📍 ${p.name}</h3>
+    <button class="modal-close" onclick="closeModal('placeModal')">×</button>
+  </div>`;
+  
+  if(p.river){
+    html+=`<div class="alert alert-banned">
+      <span class="alert-icon">⚠️</span>
+      <div><strong>JÕESUUE: ${p.riverName}</strong><br>
+      Aastaringne kalapüügi keeld 1000m raadiuses suudmest! Sügisel kuderände tõttu lisaks mere-keelud (1.09-30.11 mõnedes jõgedes alates 20.10).<br>
+      <span class="text-xs">Kontrolli täpne piirkond Keskkonnaametist.</span></div>
+    </div>`;
+  }
+  
+  html+=`<div class="detail-section">
+    <div class="detail-h">🪨 Põhi ja sügavus</div>
+    <div class="detail-content"><strong>Põhi:</strong> ${p.bottom}<br><strong>Sügavus:</strong> ${p.depth}</div>
+  </div>`;
+  
+  html+=`<div class="detail-section">
+    <div class="detail-h">📌 ${p.name} eripära</div>
+    <div class="detail-content">${p.notes}</div>
+  </div>`;
+  
+  // Sobivad kalad
+  html+=`<div class="detail-section">
+    <div class="detail-h">🐟 Sobivad söögikalad ${getSeasonName(season).toLowerCase()}el</div>
+    <ul class="detail-list">`;
+  p.fish.forEach(fk=>{
+    const f=FISH[fk];
+    const banned=isFishBanned(fk);
+    if(banned){
+      html+=`<li style="opacity:.6;border-left:3px solid var(--red);padding-left:10px">
+        ${f.emoji} <strong>${f.name}</strong> ⛔<br>
+        <span class="text-xs">Keeluajas</span>
+      </li>`;
+    } else {
+      html+=`<li onclick="closeModal('placeModal');showFishDetail('${fk}')" style="cursor:pointer">
+        ${f.emoji} <strong>${f.name}</strong><br>
+        <span class="text-xs">${f.behavior[season].substring(0,80)}...</span>
+      </li>`;
+    }
+  });
+  html+='</ul></div>';
+  
+  // Lingid
+  html+=`<div class="btn-row">
+    <a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" class="btn btn-sec" style="text-decoration:none;text-align:center">📍 Google Maps</a>
+    <button class="btn" onclick="prefilCatch('${p.id}');closeModal('placeModal')">+ Saak siit</button>
+  </div>`;
+  
+  $('placeModalContent').innerHTML=html;
+  $('placeModal').classList.add('show');
+}
+
+// =====================================================================
+// "MIS KALA TÄNA?"
+// =====================================================================
+function askWhatToFish(){
+  if(!weatherData){alert('Oota ilmainfot, siis proovi uuesti.');return}
+  const w=weatherData,s=stationData||{};
+  const month=new Date().getMonth()+1,hour=new Date().getHours();
+  const trend=calcPressureTrend();
+  const wind=s.windSpeed||w.wind;
+  const sT=s.waterTemp||w.seaTemp;
+  
+  const candidates=[];
+  Object.entries(FISH).forEach(([k,f])=>{
+    if(isFishBanned(k))return;
+    if(k==='kilu')return;
+    if(k==='raim'&&![5,6,9,10].includes(month))return;
+    
+    let score=3,reasons=[];
+    
+    // Veetemp
+    if(sT){
+      if(k==='meriforell'&&sT>=5&&sT<=12){score+=2;reasons.push(`vesi ${sT.toFixed(1)}° ideaalne`)}
+      if(k==='lest'&&sT>=8){score++;reasons.push(`vesi ${sT.toFixed(1)}°`)}
+      if(k==='siig'&&sT>=6&&sT<=14){score++;reasons.push(`vesi ${sT.toFixed(1)}°`)}
+      if(k==='ahven'&&sT>=8&&sT<=22){score++;reasons.push(`vesi ${sT.toFixed(1)}°`)}
+      if(k==='haug'&&sT>=10&&sT<=20){score++;reasons.push(`vesi ${sT.toFixed(1)}°`)}
+    }
+    
+    // Tuul
+    if(k==='lest'&&wind<8){score++;reasons.push('vaikne meri')}
+    if(k==='meriforell'&&wind>=4&&wind<=10){score++;reasons.push('tuul toob toidu kalda äärde')}
+    if(k==='siig'&&wind<6){score++;reasons.push('vaikne meri')}
+    if(k==='raim'&&wind<6){score++;reasons.push('parvedele soodne')}
+    if(wind>15){score--;reasons.push('liiga tugev tuul')}
+    
+    // Aeg
+    if(k==='haug'&&w.isDay){score++;reasons.push('päevane kala')}
+    if(['meriforell','siig'].includes(k)&&(hour<9||hour>18)){score++;reasons.push('hommiku/õhtu')}
+    
+    // Õhurõhk
+    if(trend.icon==='↓↓'&&['haug','meriforell','ahven'].includes(k)){score+=2;reasons.push('rõhu langus = aktiivne!')}
+    if(trend.icon==='→'&&['lest','siig'].includes(k)){score++;reasons.push('stabiilne rõhk')}
+    
+    // Sesoon
+    if(k==='meriforell'&&[3,4,5,9,10,11].includes(month))reasons.push('hooaeg');
+    if(k==='lest'&&month>=9&&month<=11){score++;reasons.push('sügis tipp')}
+    if(k==='haug'&&[5,9,10].includes(month))reasons.push('aktiivne hooaeg');
+    if(k==='raim'&&[5,6].includes(month)){score+=2;reasons.push('räimekuu!')}
+    
+    candidates.push({key:k,score:Math.max(1,Math.min(5,score)),reasons});
+  });
+  
+  candidates.sort((a,b)=>b.score-a.score);
+  const best=candidates[0];
+  if(!best){alert('Ei leidnud sobivat kala');return}
+  
+  // Soovitatud koht
+  const wDir=s.windDir||w.windDir;
+  let bestPlace=null;
+  for(const p of PLACES){
+    if(!p.fish.includes(best.key))continue;
+    if(p.river&&['meriforell','siig'].includes(best.key)&&[9,10,11].includes(month))continue;
+    if(wDir>=45&&wDir<=135&&p.lon<26){bestPlace=p;break}
+    if(wDir>=225&&wDir<=315&&p.lon>26.5){bestPlace=p;break}
+    if(!bestPlace)bestPlace=p;
+  }
+  if(!bestPlace)bestPlace=PLACES.find(p=>p.fish.includes(best.key))||PLACES[0];
+  
+  const f=FISH[best.key];
+  const stars='⭐'.repeat(best.score)+'☆'.repeat(5-best.score);
+  
+  let html=`<div class="card">
+    <h2><span class="ico">🤖</span>Tänane parim valik</h2>
+    <div class="rec" style="margin-bottom:0">
+      <h3>${f.emoji} ${f.name} ${stars}</h3>
+      <p style="margin-top:6px"><strong>Kus:</strong> ${bestPlace.name}</p>
+      <p><strong>Kuidas:</strong> ${f.methods.primary.split('.')[0]}</p>
+      <p><strong>Aktiivseim:</strong> ${f.activeHours.split('.')[0]}</p>
+      <p style="margin-top:6px;font-size:.74rem">${best.reasons.slice(0,4).join(' · ')}</p>
+    </div>
+    <div class="btn-row" style="margin-top:10px">
+      <button class="btn" onclick="showFishDetail('${best.key}')">Vaata kala</button>
+      <button class="btn btn-sec" onclick="showPlaceDetail('${bestPlace.id}')">Vaata kohta</button>
+    </div>
+  </div>`;
+  
+  // Alternatiivid
+  html+='<div class="card"><h2><span class="ico">📊</span>Alternatiivid</h2>';
+  candidates.slice(1,4).forEach(c=>{
+    const cf=FISH[c.key];
+    const cs='⭐'.repeat(c.score)+'☆'.repeat(5-c.score);
+    html+=`<div class="catch-row" onclick="showFishDetail('${c.key}')" style="cursor:pointer">
+      <div class="catch-emoji">${cf.emoji}</div>
+      <div class="catch-info">
+        <div class="catch-fish">${cf.name} ${cs}</div>
+        <div class="catch-meta">${c.reasons.slice(0,2).join(' · ')}</div>
+      </div>
+    </div>`;
+  });
+  html+='</div>';
+  
+  if(currentTab!=='home')switchTab('home');
+  const existing=$('whatToFishResult');
+  if(existing)existing.remove();
+  const div=document.createElement('div');
+  div.id='whatToFishResult';
+  div.innerHTML=html;
+  $('tab-home').insertBefore(div,$('tab-home').firstChild);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// =====================================================================
+// SAAGIPÄEVIK
+// =====================================================================
+function renderCatchList(){
+  const total=catches.length;
+  const totalKg=catches.reduce((s,c)=>s+(parseFloat(c.amount)||0),0);
+  let topFish={};
+  catches.forEach(c=>topFish[c.fish]=(topFish[c.fish]||0)+1);
+  const topKey=Object.keys(topFish).sort((a,b)=>topFish[b]-topFish[a])[0];
+  
+  $('catchStats').innerHTML=total>0?`
+    <div class="divider"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center">
+      <div><div class="text-xs">Saake</div><div style="font-size:1.3rem;font-weight:700">${total}</div></div>
+      <div><div class="text-xs">Kogus</div><div style="font-size:1.3rem;font-weight:700">${totalKg.toFixed(1)} kg</div></div>
+      <div><div class="text-xs">Top</div><div style="font-size:1.3rem">${topKey?FISH[topKey]?.emoji:'-'}</div></div>
+    </div>
+  `:'';
+  
+  if(!total){
+    $('catchList').innerHTML='<div class="empty"><div class="empty-emoji">🎣</div>Pole veel saake</div>';
+    return;
+  }
+  
+  let html='';
+  const sorted=[...catches].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  sorted.forEach(c=>{
+    const f=FISH[c.fish],p=PLACES.find(x=>x.id===c.place);
+    html+=`<div class="catch-row">
+      <div class="catch-emoji">${f?.emoji||'🐟'}</div>
+      <div class="catch-info">
+        <div class="catch-fish">${f?.name||c.fish} · ${c.amount}kg</div>
+        <div class="catch-meta">${new Date(c.date).toLocaleDateString('et-EE',{day:'numeric',month:'long'})} · ${p?.name||c.place} · ${c.method}${c.notes?' · '+c.notes:''}</div>
+      </div>
+      <button class="catch-del" onclick="deleteCatch(${catches.indexOf(c)})">🗑️</button>
+    </div>`;
+  });
+  $('catchList').innerHTML=html;
+}
+
+function openCatchModal(){
+  let fishOpts='';
+  Object.entries(FISH).forEach(([k,f])=>fishOpts+=`<option value="${k}">${f.emoji} ${f.name}</option>`);
+  $('catchFish').innerHTML=fishOpts;
+  let placeOpts='';
+  PLACES.forEach(p=>placeOpts+=`<option value="${p.id}">${p.name}</option>`);
+  $('catchPlace').innerHTML=placeOpts;
+  $('catchDate').value=new Date().toISOString().split('T')[0];
+  $('catchModal').classList.add('show');
+}
+
+function prefilCatch(placeId){openCatchModal();$('catchPlace').value=placeId}
+function closeModal(id){$(id).classList.remove('show')}
+
+function saveCatch(){
+  const c={
+    date:$('catchDate').value,
+    fish:$('catchFish').value,
+    place:$('catchPlace').value,
+    amount:$('catchAmount').value,
+    method:$('catchMethod').value,
+    notes:$('catchNotes').value,
+    addedAt:new Date().toISOString()
+  };
+  if(!c.date||!c.amount){alert('Lisa kuupäev ja kogus');return}
+  catches.push(c);
+  localStorage.setItem('kp_catches',JSON.stringify(catches));
+  ['catchAmount','catchNotes'].forEach(id=>$(id).value='');
+  closeModal('catchModal');
+  renderCatchList();
+}
+
+function deleteCatch(idx){
+  if(!confirm('Kustuta?'))return;
+  catches.splice(idx,1);
+  localStorage.setItem('kp_catches',JSON.stringify(catches));
+  renderCatchList();
+}
+
+// =====================================================================
+// REEGLID
+// =====================================================================
+function renderRules(){
+  let html='';
+  RULES.forEach(r=>{
+    const isWarn=r.text.includes('⚠');
+    html+=`<div class="alert ${isWarn?'alert-warn':'alert-info'}">
+      <span class="alert-icon">${isWarn?'⚠️':'📋'}</span>
+      <div><strong>${r.title}</strong><br><span class="text-sm">${r.text}</span></div>
+    </div>`;
+  });
+  html+=`<div class="alert alert-info">
+    <span class="alert-icon">🔗</span>
+    <div><strong>Ametlikud allikad</strong><br>
+    <a href="https://www.agri.ee/kalamajandus-teadus-nouanne/kalamajandus-ja-kalapuuk/harrastuspuuk" target="_blank" style="color:var(--primary)">agri.ee — harrastuspüük</a><br>
+    <a href="https://www.riigiteataja.ee/akt/580318" target="_blank" style="color:var(--primary)">Kalapüügieeskiri</a><br>
+    <a href="https://kalaluba.ee" target="_blank" style="color:var(--primary)">kalaluba.ee — kaardid</a></div>
+  </div>`;
+  $('rulesList').innerHTML=html;
+}
+
+// =====================================================================
+// TAB SWITCHING
+// =====================================================================
+function switchTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.add('hide'));
+  $('tab-'+tab).classList.remove('hide');
+  document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  if(tab==='place'&&!map)setTimeout(initMap,100);
+  window.scrollTo(0,0);
+}
+
+function refreshAll(){loadWeather()}
+
+// =====================================================================
+// SETUP
+// =====================================================================
+function saveWorkerUrl(){
+  const url=$('workerUrlInput').value.trim().replace(/\/$/,'');
+  if(!url){alert('Sisesta URL');return}
+  workerUrl=url;
+  localStorage.setItem('kp_worker',url);
+  $('setupCard').classList.add('hide');
+  loadWeather();
+}
+
+// =====================================================================
+// INIT
+// =====================================================================
+function init(){
+  if(!workerUrl){
+    $('setupCard').classList.remove('hide');
+  }
+  loadWeather();
+  renderFishGrid();
+  renderPlaceList();
+  renderCatchList();
+  renderRules();
+  setInterval(loadWeather,600000);
+}
+
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',init);
+}else{
+  init();
+}
+</script>
+</body>
+</html>
